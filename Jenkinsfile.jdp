@@ -4,7 +4,7 @@ pipeline {
     stages {
         stage('Pull') { 
             steps {
-                echo "Pulling Latest Code..."
+                echo "Pulling Latest Code Stage-1..."
                 
             }
         }
