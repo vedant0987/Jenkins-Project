@@ -4,6 +4,7 @@ pipeline {
     stages {
         stage('Pull') { 
             steps {
+                git 'https://github.com/vedant0987/Jenkins-Project.git'
                 echo "Pulling Latest Code Stage-1..."
                 
             }
