@@ -1,32 +1,38 @@
 pipeline {
-    agent any 
+    agent any
 
     stages {
-        stage('Pull') {
-             steps {
-                 git branch: 'main',
-                     url: 'https://github.com/vedant0987/Jenkins-Project.git'
-
-                 echo "Pulling Latest Code Stage-1..."
-      }
-   }
-
-        stage('Build') { 
+        stage('PULL-STAGE') {
             steps {
-                echo "Build Success" 
+                git branch: 'main', url: 'https://github.com/vedant0987/Jenkins-Project.git'
+                echo 'PULL SUCCESS'
             }
         }
 
-        stage('Test') { 
+        stage('BUILD-STAGE') {
             steps {
-                echo "Test Success" 
+                dir('backend') {
+                    sh 'java -version'
+                    sh 'javac -version'
+                    sh 'mvn -version'
+                    sh 'mvn clean package -DskipTests'
+                }
             }
         }
 
-        stage('Deploy') { 
+        stage('TEST-STAGE') {
             steps {
-                echo "Deploy Success" 
+                dir('backend') {
+                    sh 'mvn test'
+                }
+            }
+        }
+
+        stage('DEPLOY-STAGE') {
+            steps {
+                echo "DEPLOY SUCCESS"
             }
         }
     }
 }
+
