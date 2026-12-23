@@ -2,9 +2,12 @@ pipeline {
     agent any
 
     stages {
+
         stage('PULL-STAGE') {
             steps {
-                git branch: 'main', url: 'https://github.com/vedant0987/Jenkins-Project.git'
+                git branch: 'main',
+                    url: 'https://github.com/vedant0987/Jenkins-Project.git'
+
                 echo 'PULL SUCCESS'
             }
         }
@@ -15,6 +18,7 @@ pipeline {
                     sh 'java -version'
                     sh 'javac -version'
                     sh 'mvn -version'
+
                     sh 'mvn clean package -DskipTests'
                 }
             }
@@ -28,9 +32,30 @@ pipeline {
             }
         }
 
+        stage('SONARQUBE-STAGE') {
+            steps {
+                dir('backend') {
+                    withCredentials([
+                        string(
+                            credentialsId: 'sonarqube-token',
+                            variable: 'SONAR_TOKEN'
+                        )
+                    ]) {
+                        sh '''
+                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                            -Dsonar.projectKey=SonarQube_Project \
+                            -Dsonar.projectName=SonarQube_Project \
+                            -Dsonar.host.url=http://13.204.87.209:9000 \
+                            -Dsonar.token="$SONAR_TOKEN"
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('DEPLOY-STAGE') {
             steps {
-                echo "DEPLOY SUCCESS"
+                echo 'DEPLOY SUCCESS'
             }
         }
     }
