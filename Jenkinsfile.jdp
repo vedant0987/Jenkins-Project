@@ -35,19 +35,30 @@ pipeline {
         stage('SONARQUBE-STAGE') {
             steps {
                 dir('backend') {
-                    withCredentials([
-                        string(
-                            credentialsId: 'sonarqube-token',
-                            variable: 'SONAR_TOKEN'
-                        )
-                    ]) {
+                    withSonarQubeEnv(
+                        installationName: 'SonarQube',
+                        credentialsId: 'sonarqube-token'
+                    ) {
                         sh '''
                             mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                             -Dsonar.projectKey=SonarQube_Project \
-                            -Dsonar.projectName=SonarQube_Project \
-                            -Dsonar.host.url=http://13.204.87.209:9000 \
-                            -Dsonar.token="$SONAR_TOKEN"
+                            -Dsonar.projectName=SonarQube_Project
                         '''
+                    }
+                }
+            }
+        }
+
+        stage('QUALITY-GATE') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    script {
+                        def qg = waitForQualityGate(
+                            abortPipeline: true,
+                            credentialsId: 'sonarqube-token'
+                        )
+
+                        echo "QUALITY GATE STATUS: ${qg.status}"
                     }
                 }
             }
